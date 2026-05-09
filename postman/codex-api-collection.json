@@ -1,0 +1,134 @@
+{
+  "info": {
+    "name": "Codex - Distributed Code Execution Platform",
+    "description": "Complete API collection for the Codex platform",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "BASE_URL", "value": "http://localhost:8080"},
+    {"key": "TOKEN", "value": ""}
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/auth/register",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"testuser\", \"email\": \"test@example.com\", \"password\": \"password123\"}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if(json.data && json.data.accessToken) {",
+                  "  pm.collectionVariables.set('TOKEN', json.data.accessToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/auth/login",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"testuser\", \"password\": \"password123\"}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Submissions",
+      "item": [
+        {
+          "name": "Submit Python Code",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/submissions",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Authorization", "value": "Bearer {{TOKEN}}"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"language\": \"PYTHON\", \"sourceCode\": \"n = int(input())\\nprint(n * n)\", \"stdin\": \"5\"}"
+            }
+          }
+        },
+        {
+          "name": "Submit Java Code",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/submissions",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Authorization", "value": "Bearer {{TOKEN}}"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"language\": \"JAVA\", \"sourceCode\": \"import java.util.Scanner;\\npublic class Main {\\n    public static void main(String[] args) {\\n        Scanner sc = new Scanner(System.in);\\n        int n = sc.nextInt();\\n        System.out.println(n * n);\\n    }\\n}\", \"stdin\": \"5\"}"
+            }
+          }
+        },
+        {
+          "name": "Submit C++ Code",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/submissions",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Authorization", "value": "Bearer {{TOKEN}}"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"language\": \"CPP\", \"sourceCode\": \"#include<iostream>\\nusing namespace std;\\nint main(){\\n    int n; cin>>n;\\n    cout<<n*n<<endl;\\n    return 0;\\n}\", \"stdin\": \"5\"}"
+            }
+          }
+        },
+        {
+          "name": "Get My Submissions",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/submissions?page=0&size=10",
+            "header": [{"key": "Authorization", "value": "Bearer {{TOKEN}}"}]
+          }
+        },
+        {
+          "name": "Get Submission by ID",
+          "request": {
+            "method": "GET",
+            "url": {"raw": "{{BASE_URL}}/api/submissions/SUBMISSION_ID_HERE"},
+            "header": [{"key": "Authorization", "value": "Bearer {{TOKEN}}"}]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Results",
+      "item": [
+        {
+          "name": "Get Result by Submission ID",
+          "request": {
+            "method": "GET",
+            "url": {"raw": "{{BASE_URL}}/api/results/SUBMISSION_ID_HERE"},
+            "header": [{"key": "Authorization", "value": "Bearer {{TOKEN}}"}]
+          }
+        }
+      ]
+    }
+  ]
+}

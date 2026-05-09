@@ -1,0 +1,53 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: api-gateway
+  config:
+    import: optional:configserver:http://config-server:8888
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        - id: auth-service
+          uri: lb://auth-service
+          predicates:
+            - Path=/api/auth/**
+          filters:
+            - StripPrefix=1
+        - id: submission-service
+          uri: lb://submission-service
+          predicates:
+            - Path=/api/submissions/**
+          filters:
+            - StripPrefix=1
+            - name: JwtAuthenticationFilter
+        - id: result-service
+          uri: lb://result-service
+          predicates:
+            - Path=/api/results/**
+          filters:
+            - StripPrefix=1
+            - name: JwtAuthenticationFilter
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+eureka:
+  client:
+    service-url:
+      defaultZone: http://eureka:eureka-secret@eureka-server:8761/eureka/
+  instance:
+    prefer-ip-address: true
+jwt:
+  secret: codex-jwt-secret-key-must-be-at-least-256-bits-long-for-hs256-algorithm
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
