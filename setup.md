@@ -1,0 +1,1 @@
+This contains al the setup commands that are needed to run the application
